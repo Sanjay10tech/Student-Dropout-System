@@ -1,0 +1,286 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dropout Analysis Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h1><i class="fas fa-graduation-cap"></i> School Student Dropout Analysis Dashboard</h1>
+            <div class="nav-user">
+                <span id="userWelcome">Welcome, User</span>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header" data-aos="fade-up">
+            <h1 class="floating">School Student Dropout Analysis and Prediction System using Machine Learning   Techniques</h1>
+            <p>Predicting Student Success with Machine Learning Intelligence</p>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number" id="totalStudents">5,000</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+
+            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-number" id="accuracy">89.1%</div>
+                <div class="stat-label">Model Accuracy</div>
+            </div>
+
+            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-number" id="atRisk">742</div>
+                <div class="stat-label">Students at Risk</div>
+            </div>
+
+            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="stat-number" id="features">48+</div>
+                <div class="stat-label">Features Analyzed</div>
+            </div>
+        </div>
+
+        <!-- Charts Section 
+        <div class="charts-section">
+            <div class="chart-container" data-aos="fade-right">
+                <h3 class="chart-title">Dropout Risk Distribution</h3>
+                <canvas id="riskChart"></canvas>
+            </div>
+
+            <div class="chart-container" data-aos="fade-left">
+                <h3 class="chart-title">Academic Performance vs Dropout</h3>
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+            <div class="chart-container" data-aos="fade-right">
+                <h3 class="chart-title">Attendance Impact on Dropout</h3>
+                <canvas id="attendanceChart"></canvas>
+            </div>
+
+            <div class="chart-container" data-aos="fade-left">
+                <h3 class="chart-title">Model Performance Comparison</h3>
+                <canvas id="modelChart"></canvas>
+            </div>
+        </div> -->
+        <div class="charts-section">
+    <div class="chart-container" data-aos="fade-right">
+        <h3 class="chart-title">Dropout Risk Distribution</h3>
+        <canvas id="riskChart"></canvas>
+    </div>
+
+    <div class="chart-container" data-aos="fade-left">
+        <h3 class="chart-title">Academic Performance vs Dropout</h3>
+        <canvas id="performanceChart"></canvas>
+    </div>
+
+    <div class="chart-container" data-aos="fade-right">
+        <h3 class="chart-title">Attendance Impact on Dropout</h3>
+        <canvas id="attendanceChart"></canvas>
+    </div>
+
+    <div class="chart-container" data-aos="fade-left">
+        <h3 class="chart-title">Model Performance Comparison</h3>
+        <canvas id="modelChart"></canvas>
+    </div>
+</div>
+
+
+        <!-- Student Prediction Section -->
+        <div class="prediction-section" data-aos="fade-up">
+            <h2 class="chart-title"><i class="fas fa-crystal-ball"></i> Student Dropout Risk Prediction</h2>
+            
+            <form class="prediction-form" id="predictionForm">
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" min="13" max="19" value="16">
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gradeLevel">Grade Level</label>
+                    <select id="gradeLevel">
+                        <option value="9">Grade 9</option>
+                        <option value="10">Grade 10</option>
+                        <option value="11">Grade 11</option>
+                        <option value="12">Grade 12</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="overallPercentage">Overall Percentage</label>
+                    <input type="number" id="overallPercentage" min="0" max="100" value="75">
+                </div>
+
+                <div class="form-group">
+                    <label for="attendanceRate">Attendance Rate (%)</label>
+                    <input type="number" id="attendanceRate" min="0" max="100" value="85">
+                </div>
+
+                <div class="form-group">
+                    <label for="studyHours">Study Hours per Day</label>
+                    <input type="number" id="studyHours" min="0" max="12" step="0.5" value="3">
+                </div>
+
+                <div class="form-group">
+                    <label for="familySupport">Family Support</label>
+                    <select id="familySupport">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="healthIssues">Health Issues</label>
+                    <select id="healthIssues">
+                        <option value="None">None</option>
+                        <option value="Minor">Minor</option>
+                        <option value="Major">Major</option>
+                    </select>
+                </div>
+            </form>
+
+            <button class="predict-btn" onclick="predictDropout()">
+                <i class="fas fa-calculator"></i> Predict Dropout Risk
+            </button>
+
+            <div class="prediction-result" id="predictionResult">
+                <div class="risk-percentage" id="riskPercentage">--</div>
+                <div class="risk-label" id="riskLabel">Risk Level</div>
+                <div id="recommendations">
+                    <h4>Recommendations:</h4>
+                    <ul id="recommendationsList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Importance -->
+        <div class="feature-importance" data-aos="fade-up">
+            <h2 class="chart-title"><i class="fas fa-sort-amount-down"></i> Top Risk Factors</h2>
+            
+            <div class="feature-bar">
+                <div class="feature-name">Overall Percentage</div>
+                <div class="feature-bar-bg">
+                    <div class="feature-bar-fill" style="width: 100%"></div>
+                </div>
+                <div class="feature-value">15.6%</div>
+            </div>
+
+            <div class="feature-bar">
+                <div class="feature-name">Attendance Rate</div>
+                <div class="feature-bar-bg">
+                    <div class="feature-bar-fill" style="width: 86%"></div>
+                </div>
+                <div class="feature-value">13.4%</div>
+            </div>
+
+            <div class="feature-bar">
+                <div class="feature-name">Mathematics Score</div>
+                <div class="feature-bar-bg">
+                    <div class="feature-bar-fill" style="width: 63%"></div>
+                </div>
+                <div class="feature-value">9.8%</div>
+            </div>
+
+            <div class="feature-bar">
+                <div class="feature-name">Study Hours per Day</div>
+                <div class="feature-bar-bg">
+                    <div class="feature-bar-fill" style="width: 56%"></div>
+                </div>
+                <div class="feature-value">8.7%</div>
+            </div>
+
+            <div class="feature-bar">
+                <div class="feature-name">Family Support</div>
+                <div class="feature-bar-bg">
+                    <div class="feature-bar-fill" style="width: 49%"></div>
+                </div>
+                <div class="feature-value">7.6%</div>
+            </div>
+        </div>
+
+        <!-- Model Comparison -->
+        <div class="model-comparison" data-aos="fade-up">
+            <h2 class="chart-title"><i class="fas fa-trophy"></i> Machine Learning Model Performance</h2>
+            
+            <div class="model-card">
+                <div class="model-name">🏆 Random Forest</div>
+                <div class="model-accuracy">89.1%</div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-name">📊 Logistic Regression</div>
+                <div class="model-accuracy">86.7%</div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-name">🤖 Support Vector Machine</div>
+                <div class="model-accuracy">84.5%</div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-name">🌳 Decision Tree</div>
+                <div class="model-accuracy">83.4%</div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="recommendations" data-aos="fade-up">
+            <h2 class="chart-title"><i class="fas fa-lightbulb"></i> System Recommendations</h2>
+            
+            <div class="recommendation-item">
+                <strong>📚 Academic Support:</strong> Implement targeted tutoring for students with overall percentage below 60%
+            </div>
+
+            <div class="recommendation-item">
+                <strong>📅 Attendance Monitoring:</strong> Set up automated alerts for students with attendance below 70%
+            </div>
+
+            <div class="recommendation-item">
+                <strong>👨‍👩‍👧‍👦 Family Engagement:</strong> Develop programs to increase family involvement in education
+            </div>
+
+            <div class="recommendation-item">
+                <strong>🏥 Health Services:</strong> Ensure access to healthcare and nutrition programs
+            </div>
+
+            <div class="recommendation-item">
+                <strong>📊 Regular Monitoring:</strong> Conduct monthly risk assessments using the prediction model
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
