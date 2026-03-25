@@ -6,12 +6,15 @@ A comprehensive machine learning-based web application for predicting student dr
 
 This system employs multiple machine learning algorithms including Random Forest, Logistic Regression, Decision Tree, and Support Vector Machine (SVM) to analyze student data and predict dropout risks with 89.1% accuracy.
 
+## 💻Try it on Google colab 
+https://colab.research.google.com/drive/1PoGYLYx9gT8udFefkZsjwhmvkM27LKvx?usp=sharing
+
 ## 🚀 Features
 
 ### 🔐 Authentication System
 - **Multi-role Login**: Admin, Teacher, Counselor access levels
 - **Session Management**: Remember me functionality
-- **Secure Access**: Protected dashboard routes
+- **Secure Access**: Protected dashboard routes 
 
 ### 📊 Interactive Dashboard
 - **Real-time Analytics**: Live updating statistics and metrics
