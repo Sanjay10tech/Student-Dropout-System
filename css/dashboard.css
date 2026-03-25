@@ -1,5 +1,4 @@
-/* CSS FILE: css/dashboard.css */
-
+/* State-wise Student Dropout Analysis Dashboard - CSS */
 * {
     margin: 0;
     padding: 0;
@@ -9,20 +8,19 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
     color: #333;
-    overflow-x: hidden;
 }
 
+/* Navigation Styles */
 .navbar {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     padding: 1rem 2rem;
     box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-    position: fixed;
-    width: 100%;
+    position: sticky;
     top: 0;
     z-index: 1000;
-    transition: all 0.3s ease;
 }
 
 .nav-content {
@@ -35,42 +33,52 @@ body {
 
 .navbar h1 {
     color: #667eea;
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-weight: 700;
 }
 
-.nav-user {
+.nav-controls {
     display: flex;
     align-items: center;
     gap: 1rem;
 }
 
-#userWelcome {
-    color: #333;
-    font-weight: 600;
+.state-selector {
+    position: relative;
 }
 
-.logout-btn {
-    background: linear-gradient(45deg, #667eea, #764ba2);
+.state-selector select {
+    padding: 0.5rem 1rem;
+    border: 2px solid #667eea;
+    border-radius: 8px;
+    background: white;
+    color: #667eea;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 200px;
+}
+
+.export-btn {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
     color: white;
     border: none;
     padding: 0.5rem 1rem;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.9rem;
     font-weight: 600;
     transition: all 0.3s ease;
 }
 
-.logout-btn:hover {
+.export-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
 }
 
+/* Container and Layout */
 .container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 100px 20px 20px;
+    padding: 2rem;
 }
 
 .dashboard-header {
@@ -80,42 +88,126 @@ body {
 }
 
 .dashboard-header h1 {
-    font-size: 3rem;
+    font-size: 2.5rem;
     margin-bottom: 1rem;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    animation: fadeInUp 1s ease;
 }
 
-.dashboard-header p {
-    font-size: 1.2rem;
-    opacity: 0.9;
+/* National Overview Styles */
+.national-overview {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
+.national-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.national-stat {
+    text-align: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.national-stat .number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #667eea;
+}
+
+.national-stat .label {
+    color: #666;
+    margin-top: 0.5rem;
+}
+
+/* State Information Styles */
+.state-info {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.state-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.state-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.state-title h2 {
+    color: #667eea;
+    font-size: 1.8rem;
+}
+
+.state-flag {
+    width: 50px;
+    height: 35px;
+    background: linear-gradient(135deg, #ff9933, #ffffff, #138808);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #000080;
+}
+
+.state-ranking {
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 25px;
+    font-weight: bold;
+}
+
+/* Statistics Cards */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
     margin-bottom: 3rem;
 }
 
 .stat-card {
-    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
     border-radius: 20px;
     padding: 2rem;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
     text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
     transition: all 0.3s ease;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 2px solid transparent;
 }
 
 .stat-card:hover {
     transform: translateY(-10px);
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    border-color: #667eea;
 }
 
 .stat-icon {
     font-size: 3rem;
     margin-bottom: 1rem;
-    color: #667eea;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .stat-number {
@@ -126,79 +218,73 @@ body {
 }
 
 .stat-label {
-    font-size: 1rem;
     color: #666;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-weight: 600;
 }
 
-/*.charts-section {
+/* Charts Section */
+.charts-section {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
     margin-bottom: 3rem;
 }
 
 .chart-container {
     background: rgba(255, 255, 255, 0.95);
-    border-radius: 20px;
-    padding: 2rem;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    min-height: 320px;
+    max-height: 400px;
+    position: relative;
+    overflow: hidden;
 }
 
-.chart-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    margin-bottom: 1.5rem;
-    color: #333;
-    text-align: center;
-}*/
-
-.charts-section {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 30px;
-    padding: 20px;
+.chart-container:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
 }
 
-.chart-container {
+.chart-container canvas {
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 220px;
+    max-height: 280px;
+}
+
+/* Chart wrapper for better control */
+.chart-wrapper {
+    position: relative;
+    height: 240px;
     width: 100%;
-    max-width: 500px;  /* limit chart width */
-    background-color: #fff;
-    padding: 15px;
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    margin-top: 0.5rem;
 }
 
 .chart-title {
+    color: #667eea;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
     text-align: center;
-    margin-bottom: 15px;
-    font-size: 18px;
-    font-weight: bold;
 }
 
-canvas {
-    width: 100% !important;
-    height: 300px !important;  /* Set chart height */
-}
-
-
+/* Prediction Section */
 .prediction-section {
     background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
     border-radius: 20px;
     padding: 2rem;
     margin-bottom: 2rem;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
 .prediction-form {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
     margin-bottom: 2rem;
 }
 
@@ -208,118 +294,156 @@ canvas {
 }
 
 .form-group label {
+    color: #667eea;
     font-weight: 600;
     margin-bottom: 0.5rem;
-    color: #333;
 }
 
-.form-group input, .form-group select {
-    padding: 0.8rem;
-    border: 2px solid #e0e0e0;
+.form-group input,
+.form-group select {
+    padding: 0.75rem;
+    border: 2px solid #e1e1e1;
     border-radius: 10px;
     font-size: 1rem;
-    transition: border-color 0.3s ease;
+    transition: all 0.3s ease;
 }
 
-.form-group input:focus, .form-group select:focus {
+.form-group input:focus,
+.form-group select:focus {
     outline: none;
     border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
 .predict-btn {
-    background: linear-gradient(45deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, #667eea, #764ba2);
     color: white;
     border: none;
     padding: 1rem 2rem;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 1.1rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    margin: 1rem auto;
+    display: block;
+    min-width: 250px;
 }
 
 .predict-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
 }
 
 .prediction-result {
-    background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
     border-radius: 15px;
     padding: 2rem;
-    margin-top: 2rem;
     text-align: center;
+    margin-top: 1rem;
     display: none;
-}
-
-.risk-low {
-    background: linear-gradient(145deg, #d4edda, #c3e6cb);
-    color: #155724;
-}
-
-.risk-medium {
-    background: linear-gradient(145deg, #fff3cd, #ffeaa7);
-    color: #856404;
-}
-
-.risk-high {
-    background: linear-gradient(145deg, #f8d7da, #f5c6cb);
-    color: #721c24;
 }
 
 .risk-percentage {
     font-size: 3rem;
     font-weight: 700;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
 }
 
 .risk-label {
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: 1.2rem;
     margin-bottom: 1rem;
 }
 
-.feature-importance {
+/* Recommendations and Risk Factors */
+.state-recommendations {
     background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
     border-radius: 20px;
     padding: 2rem;
     margin-bottom: 2rem;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
-.feature-bar {
-    display: flex;
-    align-items: center;
-    margin-bottom: 1rem;
+.recommendation-item {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-radius: 8px;
 }
 
-.feature-name {
-    width: 200px;
-    font-weight: 600;
+.risk-factors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.risk-factor-card {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1rem;
+    border-left: 4px solid #667eea;
+}
+
+.risk-factor-title {
+    font-weight: bold;
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.risk-factor-value {
+    font-size: 1.5rem;
+    font-weight: bold;
     color: #333;
 }
 
-.feature-bar-bg {
-    flex: 1;
-    background: #e0e0e0;
-    height: 20px;
-    border-radius: 10px;
-    margin: 0 1rem;
-    overflow: hidden;
+/* State Comparison Table */
+.state-comparison {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
-.feature-bar-fill {
-    height: 100%;
-    background: linear-gradient(45deg, #667eea, #764ba2);
-    border-radius: 10px;
-    transition: width 1s ease;
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
 }
 
-.feature-value {
+.comparison-table th,
+.comparison-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.comparison-table th {
+    background: #667eea;
+    color: white;
     font-weight: 600;
-    color: #667eea;
+}
+
+.comparison-table tr:hover {
+    background: #f8f9fa;
+    cursor: pointer;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .pulse {
@@ -327,74 +451,48 @@ canvas {
 }
 
 @keyframes pulse {
-    0% { transform: scale(1); }
+    0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
 }
 
-.floating {
-    animation: floating 3s ease-in-out infinite;
-}
-
-@keyframes floating {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-}
-
-.model-comparison {
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 20px;
-    padding: 2rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.model-card {
-    background: linear-gradient(145deg, #f8f9fa, #e9ecef);
-    border-radius: 15px;
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: all 0.3s ease;
-}
-
-.model-card:hover {
-    transform: translateX(10px);
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-}
-
-.model-name {
-    font-weight: 600;
-    font-size: 1.1rem;
-    color: #333;
-}
-
-.model-accuracy {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #667eea;
-}
-
-.recommendations {
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 20px;
-    padding: 2rem;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.recommendation-item {
-    background: linear-gradient(145deg, #e3f2fd, #bbdefb);
-    border-radius: 10px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    border-left: 4px solid #667eea;
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .charts-section {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
 }
 
 @media (max-width: 768px) {
     .container {
-        padding: 80px 10px 20px;
+        padding: 1rem;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .charts-section {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .chart-container {
+        padding: 1rem;
+        min-height: 280px;
+        max-height: 320px;
+    }
+    
+    .chart-container canvas {
+        min-height: 180px;
+        max-height: 220px;
+    }
+    
+    .chart-wrapper {
+        height: 200px;
+    }
+    
+    .prediction-form {
+        grid-template-columns: 1fr;
     }
     
     .nav-content {
@@ -402,34 +500,90 @@ canvas {
         gap: 1rem;
     }
     
-    .dashboard-header h1 {
-        font-size: 2rem;
+    .nav-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .state-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    
+    .national-stats {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    
+    .risk-factors-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 0.5rem 1rem;
+    }
+    
+    .navbar h1 {
+        font-size: 1.2rem;
+    }
+    
+    .state-selector select {
+        min-width: 150px;
+        font-size: 0.9rem;
     }
     
     .charts-section {
         grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+    
+    .chart-container {
+        padding: 0.8rem;
+        min-height: 250px;
+        max-height: 280px;
+        border-radius: 12px;
+    }
+    
+    .chart-container canvas {
+        min-height: 160px;
+        max-height: 180px;
+    }
+    
+    .chart-wrapper {
+        height: 170px;
+    }
+    
+    .chart-title {
+        font-size: 1rem;
+        margin-bottom: 0.8rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
     }
     
     .stats-grid {
         grid-template-columns: 1fr;
     }
     
-    .prediction-form {
-        grid-template-columns: 1fr;
+    .comparison-table {
+        font-size: 0.9rem;
     }
     
-    .feature-bar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.5rem;
-    }
-    
-    .feature-name {
-        width: 100%;
-    }
-    
-    .feature-bar-bg {
-        width: 100%;
-        margin: 0;
+    .comparison-table th,
+    .comparison-table td {
+        padding: 0.5rem;
     }
 }
+
+

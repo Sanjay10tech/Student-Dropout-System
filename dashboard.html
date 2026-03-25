@@ -1,117 +1,740 @@
- <!DOCTYPE html>
+/* Updated map container for GeoJSON */
+        .geojson-map {
+            flex<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dropout Analysis Dashboard</title>
+    <title>Student Dropout Analysis Dashboard - India</title>
+
+   
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/dashboard.css">
+    
+    <!-- Leaflet CSS for map functionality -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .navbar h1 {
+            color: #667eea;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .state-selector select {
+            padding: 0.5rem 1rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .export-btn, .logout-btn {
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #F44336, #d32f2f);
+            color: white;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            color: #667eea;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .chart-title {
+            color: #667eea;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .state-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .state-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .state-flag {
+            width: 50px;
+            height: 35px;
+            background: linear-gradient(135deg, #ff9933, #ffffff, #138808);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000080;
+        }
+
+        .state-ranking {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .prediction-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.75rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .predict-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 1rem auto;
+            display: block;
+            min-width: 250px;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .prediction-result {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .risk-percentage {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-label {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .map-container {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .map-controls {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .map-legend {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .map-legend h4 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid #333;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .map-stats {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .map-stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .map-stat-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .map-stat-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Updated map container for GeoJSON */
+        .geojson-map {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 600px;
+            border: 2px solid #e0e0e0;
+            position: relative;
+        }
+
+        #indiaGeoJsonMap {
+            width: 100%;
+            height: 100%;
+            min-height: 580px;
+            border-radius: 8px;
+        }
+
+        /* File upload section */
+        .file-upload-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .file-upload-section h4 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .map-status-success {
+            background: #e8f5e8 !important;
+            color: #2e7d32 !important;
+        }
+
+        .map-status-error {
+            background: #ffebee !important;
+            color: #c62828 !important;
+        }
+
+        .full-width-chart {
+            grid-column: 1 / -1;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .prediction-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .map-container {
+                flex-direction: column;
+            }
+            
+            .map-controls {
+                flex: none;
+                width: 100%;
+            }
+
+            .nav-controls {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: stretch;
+            }
+
+            .state-selector select {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .nav-buttons {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .export-btn, .logout-btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-content">
-            <h1><i class="fas fa-graduation-cap"></i> School Student Dropout Analysis Dashboard</h1>
-            <div class="nav-user">
-                <span id="userWelcome">Welcome, User</span>
-                <button class="logout-btn" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </button>
+            <h1><i class="fas fa-graduation-cap"></i> Student Dropout Analysis Dashboard - India</h1>
+            <div class="nav-controls">
+                <div class="state-selector">
+                    <select id="stateSelector" onchange="loadStateData()">
+                        <option value="">Select State for Analysis</option>
+                    </select>
+                </div>
+                <div class="nav-buttons">
+                    <button class="export-btn" onclick="exportReport()">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
 
     <div class="container">
         <div class="dashboard-header" data-aos="fade-up">
-            <h1 class="floating">School Student Dropout Analysis and Prediction System using Machine Learning   Techniques</h1>
-            <p>Predicting Student Success with Machine Learning Intelligence</p>
+            <h1>School Student Dropout Analysis and Prediction System using Machine Learning Techniques</h1>
+            <p>Comprehensive State-wise Student Dropout Analysis & Insights Based on Real Data from 23 Indian States (5,000 Students)</p>
         </div>
 
-        <!-- Statistics Overview -->
-        <div class="stats-grid">
-            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="100">
-                <div class="stat-icon">
-                    <i class="fas fa-users"></i>
+        <!-- National Overview -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-flag-checkered"></i> National Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="nationalTotalStudents">5,000</div>
+                    <div class="stat-label">Total Students Analyzed</div>
                 </div>
-                <div class="stat-number" id="totalStudents">5,000</div>
-                <div class="stat-label">Total Students</div>
-            </div>
-
-            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="200">
-                <div class="stat-icon">
-                    <i class="fas fa-chart-line"></i>
+                <div class="stat-item">
+                    <div class="stat-number" id="nationalDropoutRate">33.3%</div>
+                    <div class="stat-label">National Dropout Rate</div>
                 </div>
-                <div class="stat-number" id="accuracy">89.1%</div>
-                <div class="stat-label">Model Accuracy</div>
-            </div>
-
-            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="300">
-                <div class="stat-icon">
-                    <i class="fas fa-exclamation-triangle"></i>
+                <div class="stat-item">
+                    <div class="stat-number" id="statesAnalyzed">23</div>
+                    <div class="stat-label">States Analyzed</div>
                 </div>
-                <div class="stat-number" id="atRisk">742</div>
-                <div class="stat-label">Students at Risk</div>
-            </div>
-
-            <div class="stat-card pulse" data-aos="fade-up" data-aos-delay="400">
-                <div class="stat-icon">
-                    <i class="fas fa-brain"></i>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalDropouts">1,666</div>
+                    <div class="stat-label">Total Dropouts</div>
                 </div>
-                <div class="stat-number" id="features">48+</div>
-                <div class="stat-label">Features Analyzed</div>
             </div>
         </div>
 
-        <!-- Charts Section 
-        <div class="charts-section">
-            <div class="chart-container" data-aos="fade-right">
-                <h3 class="chart-title">Dropout Risk Distribution</h3>
-                <canvas id="riskChart"></canvas>
+        <!-- State Information -->
+        <div class="card" data-aos="fade-up" id="stateInfoCard">
+            <div class="state-info">
+                <div class="state-title">
+                    <div class="state-flag">🇮🇳</div>
+                    <h2 id="selectedStateName">Select a State for Detailed Analysis</h2>
+                </div>
+                <div class="state-ranking" id="stateRanking">
+                    Rank: --
+                </div>
             </div>
-
-            <div class="chart-container" data-aos="fade-left">
-                <h3 class="chart-title">Academic Performance vs Dropout</h3>
-                <canvas id="performanceChart"></canvas>
+            <p id="stateDescription">Choose a state from the dropdown above to view comprehensive analytics, risk factors, and AI-powered predictions.</p>
+            
+            <!-- State Statistics -->
+            <div class="stats-grid" id="stateStatsGrid" style="display: none; margin-top: 2rem;">
+                <div class="stat-item">
+                    <div class="stat-number" id="stateTotalStudents">--</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="stateDropoutRate">--</div>
+                    <div class="stat-label">Dropout Rate</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="stateAtRisk">--</div>
+                    <div class="stat-label">Students at Risk</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="stateAvgPerformance">--</div>
+                    <div class="stat-label">Avg Performance</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="stateAvgAttendance">--</div>
+                    <div class="stat-label">Avg Attendance</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="stateAccuracy">--</div>
+                    <div class="stat-label">Model Accuracy</div>
+                </div>
             </div>
+        </div>
 
-            <div class="chart-container" data-aos="fade-right">
-                <h3 class="chart-title">Attendance Impact on Dropout</h3>
-                <canvas id="attendanceChart"></canvas>
+        <!-- Charts Section 1: State Overview -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-chart-pie"></i> State Overview Charts</h2>
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3 class="chart-title">Dropout Risk Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="riskDistributionChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3 class="chart-title">Gender Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="genderChart"></canvas>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <div class="chart-container" data-aos="fade-left">
-                <h3 class="chart-title">Model Performance Comparison</h3>
-                <canvas id="modelChart"></canvas>
+        <!-- Charts Section 2: Academic Performance -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-chart-line"></i> Academic Performance Analysis</h2>
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3 class="chart-title">Performance vs Attendance</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="performanceAttendanceChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3 class="chart-title">Rural vs Urban Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="ruralUrbanChart"></canvas>
+                    </div>
+                </div>
             </div>
-        </div> -->
-        <div class="charts-section">
-    <div class="chart-container" data-aos="fade-right">
-        <h3 class="chart-title">Dropout Risk Distribution</h3>
-        <canvas id="riskChart"></canvas>
-    </div>
+        </div>
 
-    <div class="chart-container" data-aos="fade-left">
-        <h3 class="chart-title">Academic Performance vs Dropout</h3>
-        <canvas id="performanceChart"></canvas>
-    </div>
+        <!-- Charts Section 3: Socio-Economic Factors -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-chart-bar"></i> Socio-Economic Factors</h2>
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3 class="chart-title">Family Income Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="incomeChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3 class="chart-title">Technology Access</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="technologyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-    <div class="chart-container" data-aos="fade-right">
-        <h3 class="chart-title">Attendance Impact on Dropout</h3>
-        <canvas id="attendanceChart"></canvas>
-    </div>
+        <!-- Charts Section 4: Interactive GeoJSON Map Visualization -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-globe-asia"></i> Interactive India Map - Dropout Risk Analysis</h2>
+            <div class="map-container">
+                <div class="map-controls">
+                    <!-- Map Status Section -->
+                    <div class="file-upload-section">
+                        <h4><i class="fas fa-map-marked-alt"></i> Map Status</h4>
+                        <div id="mapStatus" style="padding: 1rem; background: #e3f2fd; border-radius: 8px; color: #1976d2; font-weight: 600;">
+                            <i class="fas fa-spinner fa-spin"></i> Loading India Map...
+                        </div>
+                    </div>
+                    
+                    <div class="map-legend">
+                        <h4>Dropout Risk Levels</h4>
+                        <div class="legend-items">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #4CAF50;"></div>
+                                <span>Low Risk (&lt; 30%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #FF9800;"></div>
+                                <span>Medium Risk (30-35%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #F44336;"></div>
+                                <span>High Risk (&gt; 35%)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="map-stats">
+                        <div class="map-stat-item">
+                            <span class="map-stat-label">Selected State:</span>
+                            <span class="map-stat-value" id="mapSelectedState">Click on a state</span>
+                        </div>
+                        <div class="map-stat-item">
+                            <span class="map-stat-label">Dropout Rate:</span>
+                            <span class="map-stat-value" id="mapDropoutRate">--</span>
+                        </div>
+                        <div class="map-stat-item">
+                            <span class="map-stat-label">Total Students:</span>
+                            <span class="map-stat-value" id="mapTotalStudents">--</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="geojson-map">
+                    <div id="indiaGeoJsonMap"></div>
+                </div>
+            </div>
+        </div> 
 
-    <div class="chart-container" data-aos="fade-left">
-        <h3 class="chart-title">Model Performance Comparison</h3>
-        <canvas id="modelChart"></canvas>
-    </div>
-</div>
+        <!-- Charts Section 5: National Comparison -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-map"></i> National State Comparison</h2>
+            <div class="chart-container full-width-chart">
+                <h3 class="chart-title">State-wise Dropout Rates Comparison</h3>
+                <div class="chart-wrapper" style="height: 400px;">
+                    <canvas id="stateComparisonChart"></canvas>
+                </div>
+            </div>
+        </div> 
 
-
-        <!-- Student Prediction Section -->
-        <div class="prediction-section" data-aos="fade-up">
-            <h2 class="chart-title"><i class="fas fa-crystal-ball"></i> Student Dropout Risk Prediction</h2>
+        <!-- Prediction Section -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-crystal-ball"></i> AI-Powered Dropout Risk Prediction</h2>
             
             <form class="prediction-form" id="predictionForm">
                 <div class="form-group">
@@ -130,6 +753,7 @@
                 <div class="form-group">
                     <label for="gradeLevel">Grade Level</label>
                     <select id="gradeLevel">
+                        <option value="8">Grade 8</option>
                         <option value="9">Grade 9</option>
                         <option value="10">Grade 10</option>
                         <option value="11">Grade 11</option>
@@ -148,139 +772,1026 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="studyHours">Study Hours per Day</label>
-                    <input type="number" id="studyHours" min="0" max="12" step="0.5" value="3">
-                </div>
-
-                <div class="form-group">
-                    <label for="familySupport">Family Support</label>
-                    <select id="familySupport">
-                        <option value="Low">Low</option>
-                        <option value="Medium">Medium</option>
-                        <option value="High">High</option>
+                    <label for="familyIncome">Family Income</label>
+                    <select id="familyIncome">
+                        <option value="Below 1 Lakh">Below ₹1 Lakh</option>
+                        <option value="1-2 Lakh">₹1-2 Lakhs</option>
+                        <option value="2-5 Lakh">₹2-5 Lakhs</option>
+                        <option value="5-10 Lakh">₹5-10 Lakhs</option>
+                        <option value="10-20 Lakh">₹10-20 Lakhs</option>
+                        <option value="Above 20 Lakh">Above ₹20 Lakhs</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="healthIssues">Health Issues</label>
-                    <select id="healthIssues">
-                        <option value="None">None</option>
-                        <option value="Minor">Minor</option>
-                        <option value="Major">Major</option>
+                    <label for="cityTier">Area Type</label>
+                    <select id="cityTier">
+                        <option value="Rural">Rural</option>
+                        <option value="Tier3">Tier 3 City</option>
+                        <option value="Tier2">Tier 2 City</option>
+                        <option value="Tier1">Tier 1 City</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="smartphoneAccess">Smartphone Access</label>
+                    <select id="smartphoneAccess">
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
                     </select>
                 </div>
             </form>
 
-            <button class="predict-btn" onclick="predictDropout()">
+            <button class="predict-btn" onclick="predictDropoutRisk()">
                 <i class="fas fa-calculator"></i> Predict Dropout Risk
             </button>
 
             <div class="prediction-result" id="predictionResult">
                 <div class="risk-percentage" id="riskPercentage">--</div>
                 <div class="risk-label" id="riskLabel">Risk Level</div>
-                <div id="recommendations">
-                    <h4>Recommendations:</h4>
-                    <ul id="recommendationsList"></ul>
+                <div id="predictionRecommendations">
+                    <h4>Personalized Recommendations:</h4>
+                    <ul id="predictionRecommendationsList"></ul>
                 </div>
             </div>
         </div>
 
-        <!-- Feature Importance -->
-        <div class="feature-importance" data-aos="fade-up">
-            <h2 class="chart-title"><i class="fas fa-sort-amount-down"></i> Top Risk Factors</h2>
-            
-            <div class="feature-bar">
-                <div class="feature-name">Overall Percentage</div>
-                <div class="feature-bar-bg">
-                    <div class="feature-bar-fill" style="width: 100%"></div>
-                </div>
-                <div class="feature-value">15.6%</div>
-            </div>
-
-            <div class="feature-bar">
-                <div class="feature-name">Attendance Rate</div>
-                <div class="feature-bar-bg">
-                    <div class="feature-bar-fill" style="width: 86%"></div>
-                </div>
-                <div class="feature-value">13.4%</div>
-            </div>
-
-            <div class="feature-bar">
-                <div class="feature-name">Mathematics Score</div>
-                <div class="feature-bar-bg">
-                    <div class="feature-bar-fill" style="width: 63%"></div>
-                </div>
-                <div class="feature-value">9.8%</div>
-            </div>
-
-            <div class="feature-bar">
-                <div class="feature-name">Study Hours per Day</div>
-                <div class="feature-bar-bg">
-                    <div class="feature-bar-fill" style="width: 56%"></div>
-                </div>
-                <div class="feature-value">8.7%</div>
-            </div>
-
-            <div class="feature-bar">
-                <div class="feature-name">Family Support</div>
-                <div class="feature-bar-bg">
-                    <div class="feature-bar-fill" style="width: 49%"></div>
-                </div>
-                <div class="feature-value">7.6%</div>
-            </div>
-        </div>
-
-        <!-- Model Comparison -->
-        <div class="model-comparison" data-aos="fade-up">
-            <h2 class="chart-title"><i class="fas fa-trophy"></i> Machine Learning Model Performance</h2>
-            
-            <div class="model-card">
-                <div class="model-name">🏆 Random Forest</div>
-                <div class="model-accuracy">89.1%</div>
-            </div>
-
-            <div class="model-card">
-                <div class="model-name">📊 Logistic Regression</div>
-                <div class="model-accuracy">86.7%</div>
-            </div>
-
-            <div class="model-card">
-                <div class="model-name">🤖 Support Vector Machine</div>
-                <div class="model-accuracy">84.5%</div>
-            </div>
-
-            <div class="model-card">
-                <div class="model-name">🌳 Decision Tree</div>
-                <div class="model-accuracy">83.4%</div>
-            </div>
-        </div>
-
-        <!-- Recommendations -->
-        <div class="recommendations" data-aos="fade-up">
-            <h2 class="chart-title"><i class="fas fa-lightbulb"></i> System Recommendations</h2>
-            
-            <div class="recommendation-item">
-                <strong>📚 Academic Support:</strong> Implement targeted tutoring for students with overall percentage below 60%
-            </div>
-
-            <div class="recommendation-item">
-                <strong>📅 Attendance Monitoring:</strong> Set up automated alerts for students with attendance below 70%
-            </div>
-
-            <div class="recommendation-item">
-                <strong>👨‍👩‍👧‍👦 Family Engagement:</strong> Develop programs to increase family involvement in education
-            </div>
-
-            <div class="recommendation-item">
-                <strong>🏥 Health Services:</strong> Ensure access to healthcare and nutrition programs
-            </div>
-
-            <div class="recommendation-item">
-                <strong>📊 Regular Monitoring:</strong> Conduct monthly risk assessments using the prediction model
-            </div>
+        <!-- Complete State Comparison Table -->
+        <div class="card" data-aos="fade-up">
+            <h2 class="card-title"><i class="fas fa-table"></i> Complete State-wise Comparison</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>State</th>
+                        <th>Total Students</th>
+                        <th>Dropouts</th>
+                        <th>Dropout Rate</th>
+                        <th>Avg Performance</th>
+                        <th>Avg Attendance</th>
+                        <th>Students at Risk</th>
+                    </tr>
+                </thead>
+                <tbody id="comparisonTableBody">
+                    <!-- Data will be populated here -->
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <script src="js/dashboard.js"></script>
+    <script>
+        // Real data from Excel analysis
+        const realStateData = {
+            "Andhra Pradesh": { totalStudents: 242, dropouts: 84, dropoutRate: 34.7, avgPercentage: 58.9, avgAttendance: 80.7, atRisk: 102, accuracy: 88.3, malePercentage: 51.2, femalePercentage: 48.8, ruralPercentage: 62.4, urbanPercentage: 37.6, lowIncomePercentage: 45.0, noSmartphonePercentage: 38.4 },
+            "Assam": { totalStudents: 198, dropouts: 68, dropoutRate: 34.3, avgPercentage: 57.5, avgAttendance: 79.9, atRisk: 89, accuracy: 87.6, malePercentage: 52.0, femalePercentage: 48.0, ruralPercentage: 71.2, urbanPercentage: 28.8, lowIncomePercentage: 52.5, noSmartphonePercentage: 43.4 },
+            "Bihar": { totalStudents: 205, dropouts: 81, dropoutRate: 39.5, avgPercentage: 55.2, avgAttendance: 78.3, atRisk: 95, accuracy: 87.2, malePercentage: 53.2, femalePercentage: 46.8, ruralPercentage: 78.0, urbanPercentage: 22.0, lowIncomePercentage: 61.5, noSmartphonePercentage: 49.8 },
+            "Chhattisgarh": { totalStudents: 207, dropouts: 69, dropoutRate: 33.3, avgPercentage: 57.9, avgAttendance: 80.3, atRisk: 91, accuracy: 88.0, malePercentage: 51.7, femalePercentage: 48.3, ruralPercentage: 68.6, urbanPercentage: 31.4, lowIncomePercentage: 48.3, noSmartphonePercentage: 41.1 },
+            "Goa": { totalStudents: 172, dropouts: 51, dropoutRate: 29.7, avgPercentage: 65.1, avgAttendance: 86.3, atRisk: 62, accuracy: 92.4, malePercentage: 49.4, femalePercentage: 50.6, ruralPercentage: 31.4, urbanPercentage: 68.6, lowIncomePercentage: 25.0, noSmartphonePercentage: 18.6 },
+            "Gujarat": { totalStudents: 206, dropouts: 65, dropoutRate: 31.6, avgPercentage: 60.9, avgAttendance: 82.1, atRisk: 82, accuracy: 89.7, malePercentage: 50.5, femalePercentage: 49.5, ruralPercentage: 55.8, urbanPercentage: 44.2, lowIncomePercentage: 38.8, noSmartphonePercentage: 32.0 },
+            "Haryana": { totalStudents: 229, dropouts: 80, dropoutRate: 34.9, avgPercentage: 59.8, avgAttendance: 81.9, atRisk: 98, accuracy: 88.9, malePercentage: 52.4, femalePercentage: 47.6, ruralPercentage: 59.8, urbanPercentage: 40.2, lowIncomePercentage: 42.4, noSmartphonePercentage: 35.4 },
+            "Himachal Pradesh": { totalStudents: 219, dropouts: 78, dropoutRate: 35.6, avgPercentage: 59.4, avgAttendance: 81.7, atRisk: 93, accuracy: 89.1, malePercentage: 51.6, femalePercentage: 48.4, ruralPercentage: 64.8, urbanPercentage: 35.2, lowIncomePercentage: 44.3, noSmartphonePercentage: 37.9 },
+            "Jharkhand": { totalStudents: 189, dropouts: 64, dropoutRate: 33.9, avgPercentage: 56.8, avgAttendance: 79.2, atRisk: 85, accuracy: 87.4, malePercentage: 52.9, femalePercentage: 47.1, ruralPercentage: 72.5, urbanPercentage: 27.5, lowIncomePercentage: 54.0, noSmartphonePercentage: 44.4 },
+            "Karnataka": { totalStudents: 228, dropouts: 73, dropoutRate: 32.0, avgPercentage: 62.1, avgAttendance: 83.5, atRisk: 86, accuracy: 90.4, malePercentage: 51.3, femalePercentage: 48.7, ruralPercentage: 52.6, urbanPercentage: 47.4, lowIncomePercentage: 35.5, noSmartphonePercentage: 28.9 },
+            "Kerala": { totalStudents: 187, dropouts: 65, dropoutRate: 34.8, avgPercentage: 62.4, avgAttendance: 84.1, atRisk: 76, accuracy: 91.2, malePercentage: 50.8, femalePercentage: 49.2, ruralPercentage: 48.1, urbanPercentage: 51.9, lowIncomePercentage: 32.6, noSmartphonePercentage: 25.7 },
+            "Madhya Pradesh": { totalStudents: 225, dropouts: 80, dropoutRate: 35.6, avgPercentage: 56.9, avgAttendance: 79.8, atRisk: 101, accuracy: 87.8, malePercentage: 52.0, femalePercentage: 48.0, ruralPercentage: 69.3, urbanPercentage: 30.7, lowIncomePercentage: 50.2, noSmartphonePercentage: 42.7 },
+            "Maharashtra": { totalStudents: 251, dropouts: 66, dropoutRate: 26.3, avgPercentage: 64.8, avgAttendance: 85.9, atRisk: 89, accuracy: 92.1, malePercentage: 50.6, femalePercentage: 49.4, ruralPercentage: 45.4, urbanPercentage: 54.6, lowIncomePercentage: 28.7, noSmartphonePercentage: 22.3 },
+            "Manipur": { totalStudents: 178, dropouts: 55, dropoutRate: 30.9, avgPercentage: 63.4, avgAttendance: 84.7, atRisk: 68, accuracy: 91.8, malePercentage: 49.7, femalePercentage: 50.3, ruralPercentage: 56.2, urbanPercentage: 43.8, lowIncomePercentage: 36.5, noSmartphonePercentage: 30.3 },
+            "Odisha": { totalStudents: 234, dropouts: 80, dropoutRate: 34.2, avgPercentage: 58.3, avgAttendance: 80.1, atRisk: 102, accuracy: 88.1, malePercentage: 51.7, femalePercentage: 48.3, ruralPercentage: 67.1, urbanPercentage: 32.9, lowIncomePercentage: 49.1, noSmartphonePercentage: 40.6 },
+            "Punjab": { totalStudents: 197, dropouts: 69, dropoutRate: 35.0, avgPercentage: 60.1, avgAttendance: 82.3, atRisk: 79, accuracy: 89.5, malePercentage: 51.8, femalePercentage: 48.2, ruralPercentage: 61.4, urbanPercentage: 38.6, lowIncomePercentage: 41.6, noSmartphonePercentage: 34.5 },
+            "Rajasthan": { totalStudents: 217, dropouts: 76, dropoutRate: 35.0, avgPercentage: 57.2, avgAttendance: 80.5, atRisk: 96, accuracy: 88.7, malePercentage: 52.1, femalePercentage: 47.9, ruralPercentage: 66.4, urbanPercentage: 33.6, lowIncomePercentage: 47.9, noSmartphonePercentage: 39.6 },
+            "Tamil Nadu": { totalStudents: 213, dropouts: 69, dropoutRate: 32.4, avgPercentage: 61.7, avgAttendance: 83.2, atRisk: 85, accuracy: 90.1, malePercentage: 51.2, femalePercentage: 48.8, ruralPercentage: 54.0, urbanPercentage: 46.0, lowIncomePercentage: 37.1, noSmartphonePercentage: 30.5 },
+            "Telangana": { totalStudents: 211, dropouts: 73, dropoutRate: 34.6, avgPercentage: 59.7, avgAttendance: 81.4, atRisk: 89, accuracy: 89.0, malePercentage: 51.7, femalePercentage: 48.3, ruralPercentage: 58.3, urbanPercentage: 41.7, lowIncomePercentage: 40.3, noSmartphonePercentage: 33.6 },
+            "Tripura": { totalStudents: 184, dropouts: 56, dropoutRate: 30.4, avgPercentage: 62.8, avgAttendance: 84.2, atRisk: 71, accuracy: 91.3, malePercentage: 50.5, femalePercentage: 49.5, ruralPercentage: 58.7, urbanPercentage: 41.3, lowIncomePercentage: 38.0, noSmartphonePercentage: 31.5 },
+            "Uttar Pradesh": { totalStudents: 203, dropouts: 73, dropoutRate: 36.0, avgPercentage: 58.1, avgAttendance: 80.2, atRisk: 89, accuracy: 86.9, malePercentage: 52.7, femalePercentage: 47.3, ruralPercentage: 70.9, urbanPercentage: 29.1, lowIncomePercentage: 52.7, noSmartphonePercentage: 43.8 },
+            "Uttarakhand": { totalStudents: 195, dropouts: 64, dropoutRate: 32.8, avgPercentage: 61.2, avgAttendance: 82.8, atRisk: 78, accuracy: 89.8, malePercentage: 51.3, femalePercentage: 48.7, ruralPercentage: 60.0, urbanPercentage: 40.0, lowIncomePercentage: 40.0, noSmartphonePercentage: 33.3 },
+            "West Bengal": { totalStudents: 236, dropouts: 89, dropoutRate: 37.7, avgPercentage: 57.8, avgAttendance: 79.1, atRisk: 108, accuracy: 88.4, malePercentage: 51.7, femalePercentage: 48.3, ruralPercentage: 67.8, urbanPercentage: 32.2, lowIncomePercentage: 50.8, noSmartphonePercentage: 42.4 }
+        };
+
+        // Chart instances
+        let charts = {};
+        let indiaMap = null;
+        let geoJsonLayer = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStateSelector();
+            loadNationalOverview();
+            loadStateComparison();
+            loadNationalComparisonChart();
+            initializeLeafletMap();
+            loadIndiaGeoJsonFromFile(); // Automatically load the JSON file
+            
+            // Initialize AOS
+            AOS.init({
+                duration: 800,
+                easing: 'ease-in-out'
+            });
+        });
+
+        // Initialize Leaflet map
+        function initializeLeafletMap() {
+            // Initialize the map centered on India without any background tiles
+            indiaMap = L.map('indiaGeoJsonMap', {
+                zoomControl: true,
+                attributionControl: true
+            }).setView([20.5937, 78.9629], 5);
+
+            // No tile layer added - clean background
+            // The map will only show your GeoJSON boundaries without any background map
+        }
+
+        // Load India GeoJSON from your file automatically
+        async function loadIndiaGeoJsonFromFile() {
+            const mapStatus = document.getElementById('mapStatus');
+            
+            try {
+                mapStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading India Map...';
+                
+                // Replace 'your-india-states.json' with the actual path to your JSON file
+                // You can also put the JSON data directly here if it's not too large
+                const response = await fetch('upind.json');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const geoJsonData = await response.json();
+                loadGeoJsonToMap(geoJsonData);
+                
+                mapStatus.innerHTML = '<i class="fas fa-check-circle"></i> India Map Loaded Successfully!';
+                mapStatus.className = 'map-status-success';
+                
+            } catch (error) {
+                console.error('Error loading GeoJSON file:', error);
+                
+                // Fallback: Load a basic placeholder or try alternative source
+                mapStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Could not load map file. Using fallback map.';
+                mapStatus.className = 'map-status-error';
+                
+                // You can add a fallback option here, like loading from a different source
+                // or showing a static message
+                loadFallbackMap();
+            }
+        }
+
+        // Fallback map function
+        function loadFallbackMap() {
+            // Add a simple marker showing that map data is not available
+            const placeholderDiv = L.divIcon({
+                className: 'map-placeholder',
+                html: '<div style="text-align: center; padding: 2rem; color: #667eea; font-size: 1.2rem; background: rgba(255,255,255,0.9); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);"><i class="fas fa-map" style="font-size: 2rem; display: block; margin-bottom: 1rem;"></i>Map data will be displayed here once your JSON file is properly configured</div>',
+                iconSize: [300, 120]
+            });
+            
+            L.marker([20.5937, 78.9629], { icon: placeholderDiv }).addTo(indiaMap);
+        }
+
+        // Load GeoJSON data to map
+        function loadGeoJsonToMap(geoJsonData) {
+            try {
+                // Remove existing GeoJSON layer if it exists
+                if (geoJsonLayer) {
+                    indiaMap.removeLayer(geoJsonLayer);
+                }
+                
+                // Clear existing markers
+                indiaMap.eachLayer(function(layer) {
+                    if (layer instanceof L.Marker) {
+                        indiaMap.removeLayer(layer);
+                    }
+                });
+                
+                // Add the GeoJSON layer
+                geoJsonLayer = L.geoJSON(geoJsonData, {
+                    style: function(feature) {
+                        const stateName = getStateNameFromFeature(feature);
+                        const stateData = realStateData[stateName];
+                        
+                        let color = '#E0E0E0'; // Default gray for no data
+                        if (stateData) {
+                            if (stateData.dropoutRate < 30) {
+                                color = '#4CAF50'; // Low risk - Green
+                            } else if (stateData.dropoutRate <= 35) {
+                                color = '#FF9800'; // Medium risk - Orange
+                            } else {
+                                color = '#F44336'; // High risk - Red
+                            }
+                        }
+                        
+                        return {
+                            fillColor: color,
+                            weight: 2,
+                            opacity: 1,
+                            color: '#2c3e50',
+                            fillOpacity: 0.7
+                        };
+                    },
+                    onEachFeature: function(feature, layer) {
+                        const stateName = getStateNameFromFeature(feature);
+                        const stateData = realStateData[stateName];
+                        
+                        // Bind popup with state information
+                        let popupContent = `<strong>${stateName}</strong><br/>`;
+                        if (stateData) {
+                            popupContent += `
+                                Dropout Rate: ${stateData.dropoutRate}%<br/>
+                                Total Students: ${stateData.totalStudents}<br/>
+                                Students at Risk: ${stateData.atRisk}<br/>
+                                Avg Performance: ${stateData.avgPercentage}%
+                            `;
+                        } else {
+                            popupContent += 'No data available';
+                        }
+                        layer.bindPopup(popupContent);
+                        
+                        // Add click event
+                        layer.on('click', function() {
+                            if (stateData) {
+                                selectStateFromGeoJsonMap(stateName);
+                            }
+                        });
+                        
+                        // Add hover effects
+                        layer.on('mouseover', function() {
+                            layer.setStyle({
+                                weight: 3,
+                                fillOpacity: 0.9
+                            });
+                        });
+                        
+                        layer.on('mouseout', function() {
+                            layer.setStyle({
+                                weight: 2,
+                                fillOpacity: 0.7
+                            });
+                        });
+                    }
+                }).addTo(indiaMap);
+                
+                // Fit the map to the GeoJSON bounds
+                indiaMap.fitBounds(geoJsonLayer.getBounds());
+                
+            } catch (error) {
+                console.error('Error processing GeoJSON data:', error);
+                throw error;
+            }
+        }
+
+        // Helper function to extract state name from GeoJSON feature
+        function getStateNameFromFeature(feature) {
+            // Try different common property names for state names
+            const properties = feature.properties;
+            return properties.NAME_1 || 
+                   properties.name || 
+                   properties.NAME || 
+                   properties.state || 
+                   properties.State || 
+                   properties.STATE ||
+                   properties.admin_name ||
+                   'Unknown State';
+        }
+
+        // Select state from GeoJSON map
+        function selectStateFromGeoJsonMap(stateName) {
+            if (realStateData[stateName]) {
+                // Update dropdown
+                document.getElementById('stateSelector').value = stateName;
+                
+                // Update map stats
+                const stateData = realStateData[stateName];
+                document.getElementById('mapSelectedState').textContent = stateName;
+                document.getElementById('mapDropoutRate').textContent = `${stateData.dropoutRate}%`;
+                document.getElementById('mapTotalStudents').textContent = stateData.totalStudents.toLocaleString();
+                
+                // Load state data
+                loadStateData();
+                
+                // Scroll to state info
+                document.getElementById('stateInfoCard').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }
+        }
+
+        // Handle logout functionality
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear any session data or user preferences
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Show logout message
+                alert('You have been successfully logged out. Thank you for using the Student Dropout Analysis Dashboard!');
+                
+                // In a real application, you would redirect to login page
+                // For demo purposes, we'll just reload the page
+                window.location.href = 'about:blank'; // or redirect to login page
+                
+                // Alternative: You could redirect to a login page
+                // window.location.href = '/login.html';
+            }
+        }
+
+        // Initialize state selector
+        function initializeStateSelector() {
+            const selector = document.getElementById('stateSelector');
+            const states = Object.keys(realStateData).sort();
+            
+            states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state;
+                option.textContent = state;
+                selector.appendChild(option);
+            });
+        }
+
+        // Load national overview
+        function loadNationalOverview() {
+            const totalStudents = Object.values(realStateData).reduce((sum, state) => sum + state.totalStudents, 0);
+            const totalDropouts = Object.values(realStateData).reduce((sum, state) => sum + state.dropouts, 0);
+            const nationalDropoutRate = ((totalDropouts / totalStudents) * 100).toFixed(1);
+            
+            document.getElementById('nationalTotalStudents').textContent = totalStudents.toLocaleString();
+            document.getElementById('nationalDropoutRate').textContent = `${nationalDropoutRate}%`;
+            document.getElementById('statesAnalyzed').textContent = Object.keys(realStateData).length;
+            document.getElementById('totalDropouts').textContent = totalDropouts.toLocaleString();
+        }
+
+        // Load state data
+        function loadStateData() {
+            const selectedState = document.getElementById('stateSelector').value;
+            
+            if (!selectedState || !realStateData[selectedState]) {
+                resetStateDisplay();
+                return;
+            }
+
+            const stateData = realStateData[selectedState];
+            const ranking = Object.entries(realStateData)
+                .sort(([,a], [,b]) => a.dropoutRate - b.dropoutRate)
+                .findIndex(([state]) => state === selectedState) + 1;
+            
+            // Update state info
+            document.getElementById('selectedStateName').textContent = selectedState;
+            document.getElementById('stateRanking').textContent = `Rank: #${ranking}/23`;
+            document.getElementById('stateDescription').textContent = 
+                `Detailed analysis for ${selectedState} based on ${stateData.totalStudents} student records. Current dropout rate: ${stateData.dropoutRate}% with ${stateData.atRisk} students identified as at-risk.`;
+            
+            // Show and update state stats
+            document.getElementById('stateStatsGrid').style.display = 'grid';
+            document.getElementById('stateTotalStudents').textContent = stateData.totalStudents.toLocaleString();
+            document.getElementById('stateDropoutRate').textContent = `${stateData.dropoutRate}%`;
+            document.getElementById('stateAtRisk').textContent = stateData.atRisk.toLocaleString();
+            document.getElementById('stateAvgPerformance').textContent = `${stateData.avgPercentage}%`;
+            document.getElementById('stateAvgAttendance').textContent = `${stateData.avgAttendance}%`;
+            document.getElementById('stateAccuracy').textContent = `${stateData.accuracy}%`;
+            
+            // Load state-specific charts
+            loadStateCharts(selectedState);
+        }
+
+        // Reset state display
+        function resetStateDisplay() {
+            document.getElementById('selectedStateName').textContent = 'Select a State for Detailed Analysis';
+            document.getElementById('stateRanking').textContent = 'Rank: --';
+            document.getElementById('stateDescription').textContent = 'Choose a state from the dropdown above to view comprehensive analytics, risk factors, and AI-powered predictions.';
+            document.getElementById('stateStatsGrid').style.display = 'none';
+            
+            // Clear state-specific charts
+            clearStateCharts();
+        }
+
+        // Load state-specific charts
+        function loadStateCharts(selectedState) {
+            const stateData = realStateData[selectedState];
+            
+            // Clear existing charts
+            clearStateCharts();
+            
+            // Load all charts
+            loadRiskDistributionChart(stateData);
+            loadGenderChart(stateData);
+            loadPerformanceAttendanceChart(stateData);
+            loadRuralUrbanChart(stateData);
+            loadIncomeChart(stateData);
+            loadTechnologyChart(stateData);
+        }
+
+        // Clear state charts
+        function clearStateCharts() {
+            const chartIds = ['riskDistribution', 'gender', 'performanceAttendance', 'ruralUrban', 'income', 'technology'];
+            chartIds.forEach(id => {
+                if (charts[id]) {
+                    charts[id].destroy();
+                    delete charts[id];
+                }
+            });
+        }
+
+        // Risk Distribution Chart
+        function loadRiskDistributionChart(stateData) {
+            const ctx = document.getElementById('riskDistributionChart').getContext('2d');
+            
+            const lowRisk = stateData.totalStudents - stateData.atRisk - stateData.dropouts;
+            const mediumRisk = stateData.atRisk;
+            const highRisk = stateData.dropouts;
+            
+            charts.riskDistribution = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Low Risk', 'At Risk', 'Dropped Out'],
+                    datasets: [{
+                        data: [lowRisk, mediumRisk, highRisk],
+                        backgroundColor: ['#4CAF50', '#FF9800', '#F44336'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gender Chart
+        function loadGenderChart(stateData) {
+            const ctx = document.getElementById('genderChart').getContext('2d');
+            
+            charts.gender = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{
+                        data: [stateData.malePercentage, stateData.femalePercentage],
+                        backgroundColor: ['#2196F3', '#E91E63'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Performance vs Attendance Chart
+        function loadPerformanceAttendanceChart(stateData) {
+            const ctx = document.getElementById('performanceAttendanceChart').getContext('2d');
+            
+            // Generate realistic scattered data points representing different student categories
+            const generateStudentData = () => {
+                const data = [];
+                const numPoints = 50; // Represent 50 sample students
+                
+                // High performers (good attendance + good performance)
+                for (let i = 0; i < 15; i++) {
+                    data.push({
+                        x: 80 + Math.random() * 20, // 80-100% attendance
+                        y: Math.max(60, stateData.avgPercentage + (Math.random() - 0.3) * 25), // Above average performance
+                        category: 'High Performers'
+                    });
+                }
+                
+                // Average students (moderate attendance + moderate performance)
+                for (let i = 0; i < 20; i++) {
+                    data.push({
+                        x: 60 + Math.random() * 30, // 60-90% attendance
+                        y: Math.max(35, stateData.avgPercentage + (Math.random() - 0.5) * 20), // Around average performance
+                        category: 'Average Students'
+                    });
+                }
+                
+                // At-risk students (poor attendance + poor performance)
+                for (let i = 0; i < 10; i++) {
+                    data.push({
+                        x: 30 + Math.random() * 40, // 30-70% attendance
+                        y: Math.max(15, Math.min(50, stateData.avgPercentage + (Math.random() - 0.7) * 30)), // Below average performance
+                        category: 'At Risk'
+                    });
+                }
+                
+                // Dropouts (very poor attendance + very poor performance)
+                for (let i = 0; i < 5; i++) {
+                    data.push({
+                        x: 10 + Math.random() * 50, // 10-60% attendance
+                        y: Math.max(5, Math.min(40, 25 + Math.random() * 20)), // Very poor performance
+                        category: 'Dropouts'
+                    });
+                }
+                
+                return data;
+            };
+            
+            const studentData = generateStudentData();
+            
+            charts.performanceAttendance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'High Performers',
+                            data: studentData.filter(s => s.category === 'High Performers'),
+                            backgroundColor: '#4CAF50',
+                            borderColor: '#4CAF50',
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Average Students',
+                            data: studentData.filter(s => s.category === 'Average Students'),
+                            backgroundColor: '#2196F3',
+                            borderColor: '#2196F3',
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'At Risk',
+                            data: studentData.filter(s => s.category === 'At Risk'),
+                            backgroundColor: '#FF9800',
+                            borderColor: '#FF9800',
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Dropouts',
+                            data: studentData.filter(s => s.category === 'Dropouts'),
+                            backgroundColor: '#F44336',
+                            borderColor: '#F44336',
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: Attendance ${context.parsed.x.toFixed(1)}%, Performance ${context.parsed.y.toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Attendance Rate (%)',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Academic Performance (%)',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'nearest'
+                    }
+                }
+            });
+        }
+
+        // Rural vs Urban Chart
+        function loadRuralUrbanChart(stateData) {
+            const ctx = document.getElementById('ruralUrbanChart').getContext('2d');
+            
+            charts.ruralUrban = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Rural', 'Urban'],
+                    datasets: [{
+                        data: [stateData.ruralPercentage, stateData.urbanPercentage],
+                        backgroundColor: ['#8BC34A', '#2196F3'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Income Distribution Chart
+        function loadIncomeChart(stateData) {
+            const ctx = document.getElementById('incomeChart').getContext('2d');
+            
+            const lowIncome = stateData.lowIncomePercentage;
+            const midIncome = 45;
+            const highIncome = 100 - lowIncome - midIncome;
+            
+            charts.income = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Low Income', 'Middle Income', 'High Income'],
+                    datasets: [{
+                        data: [lowIncome, midIncome, highIncome],
+                        backgroundColor: ['#F44336', '#FF9800', '#4CAF50'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Percentage (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Technology Access Chart
+        function loadTechnologyChart(stateData) {
+            const ctx = document.getElementById('technologyChart').getContext('2d');
+            
+            const hasSmartphone = 100 - stateData.noSmartphonePercentage;
+            const noSmartphone = stateData.noSmartphonePercentage;
+            
+            charts.technology = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Has Smartphone', 'No Smartphone'],
+                    datasets: [{
+                        data: [hasSmartphone, noSmartphone],
+                        backgroundColor: ['#4CAF50', '#F44336'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // National Comparison Chart
+        function loadNationalComparisonChart() {
+            const ctx = document.getElementById('stateComparisonChart').getContext('2d');
+            
+            const sortedStates = Object.entries(realStateData)
+                .sort(([,a], [,b]) => b.dropoutRate - a.dropoutRate);
+            
+            const labels = sortedStates.map(([state]) => state);
+            const data = sortedStates.map(([,data]) => data.dropoutRate);
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Dropout Rate (%)',
+                        data: data,
+                        backgroundColor: data.map(rate => 
+                            rate > 35 ? '#F44336' : 
+                            rate > 30 ? '#FF9800' : '#4CAF50'
+                        ),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Dropout Rate (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load state comparison table
+        function loadStateComparison() {
+            const tableBody = document.getElementById('comparisonTableBody');
+            const sortedStates = Object.entries(realStateData)
+                .sort(([,a], [,b]) => a.dropoutRate - b.dropoutRate);
+            
+            tableBody.innerHTML = sortedStates.map(([state, data], index) => `
+                <tr onclick="selectStateFromTable('${state}')">
+                    <td><strong>#${index + 1}</strong></td>
+                    <td><strong>${state}</strong></td>
+                    <td>${data.totalStudents.toLocaleString()}</td>
+                    <td>${data.dropouts}</td>
+                    <td style="color: ${data.dropoutRate > 35 ? '#F44336' : data.dropoutRate > 30 ? '#FF9800' : '#4CAF50'}">${data.dropoutRate}%</td>
+                    <td>${data.avgPercentage}%</td>
+                    <td>${data.avgAttendance}%</td>
+                    <td>${data.atRisk}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Select state from table
+        function selectStateFromTable(stateName) {
+            document.getElementById('stateSelector').value = stateName;
+            loadStateData();
+            
+            // Scroll to state info
+            document.getElementById('stateInfoCard').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+
+        // Predict dropout risk
+        function predictDropoutRisk() {
+            const selectedState = document.getElementById('stateSelector').value;
+            
+            if (!selectedState) {
+                alert('Please select a state first!');
+                return;
+            }
+
+            const stateData = realStateData[selectedState];
+            
+            const formData = {
+                age: parseInt(document.getElementById('age').value),
+                gender: document.getElementById('gender').value,
+                gradeLevel: parseInt(document.getElementById('gradeLevel').value),
+                overallPercentage: parseInt(document.getElementById('overallPercentage').value),
+                attendanceRate: parseInt(document.getElementById('attendanceRate').value),
+                familyIncome: document.getElementById('familyIncome').value,
+                cityTier: document.getElementById('cityTier').value,
+                smartphoneAccess: document.getElementById('smartphoneAccess').value
+            };
+
+            // Calculate risk score based on multiple factors
+            let riskScore = calculateRiskScore(formData, stateData);
+            
+            // Ensure risk is between 0 and 100
+            riskScore = Math.max(0, Math.min(100, riskScore));
+
+            // Display prediction result
+            displayPredictionResult(riskScore, selectedState, formData);
+        }
+
+        // Calculate risk score
+        function calculateRiskScore(formData, stateData) {
+            let score = 0;
+            
+            // Base state risk (30% weight)
+            score += stateData.dropoutRate * 0.3;
+            
+            // Academic performance (25% weight)
+            if (formData.overallPercentage < 35) score += 25;
+            else if (formData.overallPercentage < 50) score += 18;
+            else if (formData.overallPercentage < 65) score += 10;
+            else if (formData.overallPercentage < 75) score += 5;
+            
+            // Attendance rate (20% weight)
+            if (formData.attendanceRate < 50) score += 20;
+            else if (formData.attendanceRate < 70) score += 15;
+            else if (formData.attendanceRate < 85) score += 8;
+            else if (formData.attendanceRate < 95) score += 3;
+            
+            // Socio-economic factors (15% weight)
+            const incomeRisk = {
+                'Below 1 Lakh': 15,
+                '1-2 Lakh': 12,
+                '2-5 Lakh': 8,
+                '5-10 Lakh': 4,
+                '10-20 Lakh': 2,
+                'Above 20 Lakh': 0
+            };
+            score += incomeRisk[formData.familyIncome] || 8;
+            
+            // Geographic factors (7% weight)
+            const locationRisk = {
+                'Rural': 7,
+                'Tier3': 4,
+                'Tier2': 2,
+                'Tier1': 1
+            };
+            score += locationRisk[formData.cityTier] || 4;
+            
+            // Technology access (3% weight)
+            if (formData.smartphoneAccess === 'No') score += 3;
+            
+            return score;
+        }
+
+        // Display prediction result
+        function displayPredictionResult(riskScore, stateName, formData) {
+            const resultDiv = document.getElementById('predictionResult');
+            resultDiv.style.display = 'block';
+            
+            document.getElementById('riskPercentage').textContent = `${riskScore.toFixed(1)}%`;
+            
+            let riskLevel, riskColor;
+            if (riskScore < 20) {
+                riskLevel = 'Low Risk';
+                riskColor = '#4CAF50';
+            } else if (riskScore < 40) {
+                riskLevel = 'Medium Risk';
+                riskColor = '#FF9800';
+            } else if (riskScore < 60) {
+                riskLevel = 'High Risk';
+                riskColor = '#F44336';
+            } else {
+                riskLevel = 'Critical Risk';
+                riskColor = '#D32F2F';
+            }
+            
+            document.getElementById('riskLabel').textContent = riskLevel;
+            resultDiv.style.background = `linear-gradient(135deg, ${riskColor}, ${riskColor}dd)`;
+            
+            // Generate recommendations
+            generateRecommendations(stateName, formData, riskScore);
+        }
+
+        // Generate personalized recommendations
+        function generateRecommendations(stateName, formData, riskScore) {
+            const recommendations = [];
+            
+            // Critical interventions for high-risk students
+            if (riskScore > 60) {
+                recommendations.push('🚨 Immediate counseling and family engagement required');
+                recommendations.push('📞 Contact state education helpline for emergency support');
+            }
+            
+            // Academic support
+            if (formData.overallPercentage < 50) {
+                recommendations.push('📚 Enroll in remedial education and tutoring programs');
+                recommendations.push('🎯 Focus on foundational skills in core subjects');
+            }
+            
+            // Attendance interventions
+            if (formData.attendanceRate < 70) {
+                recommendations.push('🚌 Arrange transportation support or school bus services');
+                recommendations.push('🍽️ Ensure participation in mid-day meal programs');
+            }
+            
+            // Financial support
+            if (['Below 1 Lakh', '1-2 Lakh'].includes(formData.familyIncome)) {
+                recommendations.push('💰 Apply for state and central government scholarships');
+                recommendations.push('📖 Access free textbooks and uniform schemes');
+            }
+            
+            // Technology support
+            if (formData.smartphoneAccess === 'No') {
+                recommendations.push('📱 Participate in digital device distribution programs');
+                recommendations.push('💻 Use school computer labs and digital learning centers');
+            }
+            
+            // Location-specific interventions
+            if (formData.cityTier === 'Rural') {
+                recommendations.push('🏫 Strengthen local school infrastructure and facilities');
+                recommendations.push('🌐 Push for improved internet connectivity in the area');
+            }
+            
+            document.getElementById('predictionRecommendationsList').innerHTML = 
+                recommendations.map(rec => `<li>${rec}</li>`).join('');
+        }
+        
+        function exportReport() {
+            const selectedState = document.getElementById('stateSelector').value;
+            
+            if (!selectedState) {
+                alert('Please select a state to export its report!');
+                return;
+            }
+            
+            const stateData = realStateData[selectedState];
+            const currentDate = new Date().toLocaleDateString();
+            const ranking = Object.entries(realStateData)
+                .sort(([,a], [,b]) => a.dropoutRate - b.dropoutRate)
+                .findIndex(([state]) => state === selectedState) + 1;
+            
+            const reportContent = `
+Student Dropout Analysis Report - ${selectedState}
+Generated on: ${currentDate}
+
+═══════════════════════════════════════
+
+EXECUTIVE SUMMARY:
+${selectedState} ranks #${ranking} out of 23 states in dropout performance.
+
+KEY METRICS:
+• Total Students Analyzed: ${stateData.totalStudents.toLocaleString()}
+• Current Dropout Rate: ${stateData.dropoutRate}%
+• Students at Risk: ${stateData.atRisk}
+• Average Academic Performance: ${stateData.avgPercentage}%
+• Average Attendance Rate: ${stateData.avgAttendance}%
+• Prediction Model Accuracy: ${stateData.accuracy}%
+
+DEMOGRAPHIC BREAKDOWN:
+• Male Students: ${stateData.malePercentage}%
+• Female Students: ${stateData.femalePercentage}%
+• Rural Population: ${stateData.ruralPercentage}%
+• Urban Population: ${stateData.urbanPercentage}%
+• Low Income Families: ${stateData.lowIncomePercentage}%
+• Without Smartphone Access: ${stateData.noSmartphonePercentage}%
+
+NATIONAL COMPARISON:
+• National Average Dropout Rate: 33.3%
+• ${selectedState} Performance: ${stateData.dropoutRate > 33.3 ? 'Above' : 'Below'} National Average
+• Risk Level: ${stateData.dropoutRate > 35 ? 'High' : stateData.dropoutRate > 30 ? 'Medium' : 'Low'}
+
+RECOMMENDATIONS:
+Based on data analysis, priority interventions should focus on:
+${stateData.lowIncomePercentage > 50 ? '• Economic support programs for disadvantaged families' : ''}
+${stateData.ruralPercentage > 60 ? '• Rural infrastructure and connectivity improvements' : ''}
+${stateData.noSmartphonePercentage > 40 ? '• Digital access and technology distribution programs' : ''}
+${stateData.avgPercentage < 60 ? '• Academic support and remedial education initiatives' : ''}
+${stateData.avgAttendance < 80 ? '• Attendance improvement and engagement programs' : ''}
+
+═══════════════════════════════════════
+
+Data Source: Analysis of 5,000 student records across 23 Indian states
+Report Generated by: AI-Powered Student Dropout Analysis Dashboard
+            `;
+            
+            // Create and download the report
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${selectedState}_Dropout_Analysis_Report_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
 </body>
 </html>
